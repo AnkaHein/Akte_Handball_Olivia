@@ -250,15 +250,90 @@
     }
   ];
 
-  function lesenAufgaben() {
+  function lesenAufgabenAus(texte, offset) {
     const out = [];
-    TEXTE.forEach((t, ti) => {
+    texte.forEach((t, ti) => {
       t.fragen.forEach(f => {
         out.push({
           art: "choice", kontext: t.text, frage: f.q, textLesen: true,
           opts: shuffle([f.r, ...f.f]).map(x => ({ k: "wort", t: x, richtig: x === f.r })),
-          log: "Text " + (ti + 1) + ": " + f.q + " → " + f.r
+          log: "Text " + (ti + 1 + (offset || 0)) + ": " + f.q + " → " + f.r
         });
+      });
+    });
+    return out;
+  }
+  const lesenAufgaben = () => lesenAufgabenAus(TEXTE, 0);
+
+  // Lesen 2: vier kurze Texte, je zwei Fragen zum Ankreuzen
+  const TEXTE2 = [
+    {
+      text: "Olivia packt ihre Tasche. Sie legt die Turnschuhe hinein. Dann nimmt sie ihre Trinkflasche mit.",
+      fragen: [
+        { q: "Was legt Olivia in die Tasche?", r: "Die Turnschuhe", f: ["Einen Kuchen", "Einen Stuhl"] },
+        { q: "Was nimmt sie noch mit?", r: "Die Trinkflasche", f: ["Das Fahrrad", "Den Hund"] }
+      ]
+    },
+    {
+      text: "Es ist Samstag. Das Spiel beginnt um zehn Uhr. Die Halle ist voll. Viele Eltern schauen zu.",
+      fragen: [
+        { q: "Welcher Tag ist es?", r: "Samstag", f: ["Der Mond", "Der Winter"] },
+        { q: "Wer schaut zu?", r: "Viele Eltern", f: ["Die Fische", "Die Wolken"] }
+      ]
+    },
+    {
+      text: "Die Torwartin springt nach links. Sie hält den Ball fest. Die Mannschaft klatscht und ruft: Super!",
+      fragen: [
+        { q: "Wer hält den Ball fest?", r: "Die Torwartin", f: ["Der Bäcker", "Die Katze"] },
+        { q: "Was macht die Mannschaft?", r: "Sie klatscht", f: ["Sie schläft", "Sie kocht Suppe"] }
+      ]
+    },
+    {
+      text: "Nach dem Spiel gibt es einen Apfel. Olivia trinkt Wasser. Dann fährt sie mit Mama nach Hause.",
+      fragen: [
+        { q: "Was gibt es nach dem Spiel?", r: "Einen Apfel", f: ["Einen Schneemann", "Ein Sofa"] },
+        { q: "Mit wem fährt Olivia nach Hause?", r: "Mit Mama", f: ["Mit dem Mond", "Mit einem Pinguin"] }
+      ]
+    }
+  ];
+
+  // Lesen 3: je Text eine Ja/Nein-Frage (zufällig richtig oder falsch) und eine Frage zum Ankreuzen
+  const TEXTE3 = [
+    {
+      text: "Heute regnet es. Olivia zieht ihre gelbe Jacke an. Sie nimmt einen Schirm mit.",
+      jn: [["Olivia zieht eine gelbe Jacke an.", true], ["Heute scheint die Sonne.", false]],
+      mc: { q: "Was nimmt Olivia mit?", r: "Einen Schirm", f: ["Einen Ball aus Eis", "Eine Gitarre"] }
+    },
+    {
+      text: "Das Training ist am Mittwoch. Der Trainer heißt Tom. Er hat viele Bälle in einem Netz.",
+      jn: [["Der Trainer heißt Tom.", true], ["Das Training ist am Sonntag.", false]],
+      mc: { q: "Wo hat der Trainer die Bälle?", r: "In einem Netz", f: ["In einer Tasse", "In einem Buch"] }
+    },
+    {
+      text: "Olivia hat Durst. Sie geht zur Bank und nimmt ihre Flasche. Sie trinkt einen großen Schluck.",
+      jn: [["Olivia trinkt aus der Flasche.", true], ["Olivia isst eine Pizza.", false]],
+      mc: { q: "Warum geht Olivia zur Bank?", r: "Sie hat Durst", f: ["Sie will schlafen", "Sie will schwimmen"] }
+    },
+    {
+      text: "Die Mannschaft hat gewonnen. Alle machen ein Foto. Olivia hält den Pokal hoch und lacht.",
+      jn: [["Die Mannschaft hat gewonnen.", true], ["Olivia weint.", false]],
+      mc: { q: "Was hält Olivia hoch?", r: "Den Pokal", f: ["Den Kühlschrank", "Den Regenwurm"] }
+    }
+  ];
+
+  function lesen3Aufgaben() {
+    const out = [];
+    TEXTE3.forEach((t, ti) => {
+      const w = t.jn[Math.floor(Math.random() * 2)];
+      out.push({
+        art: "choice", kontext: t.text, frage: "Stimmt das? " + w[0], textLesen: true,
+        opts: [{ k: "wort", t: "Ja", richtig: w[1] }, { k: "wort", t: "Nein", richtig: !w[1] }],
+        log: "Ja/Nein Text " + (ti + 1) + ": " + w[0] + " → " + (w[1] ? "Ja" : "Nein")
+      });
+      out.push({
+        art: "choice", kontext: t.text, frage: t.mc.q, textLesen: true,
+        opts: shuffle([t.mc.r, ...t.mc.f]).map(x => ({ k: "wort", t: x, richtig: x === t.mc.r })),
+        log: "Text " + (ti + 1) + ": " + t.mc.q + " → " + t.mc.r
       });
     });
     return out;
@@ -485,7 +560,9 @@
     { id: "deutsch-1", icon: "🖼️", titel: "Wörter und Bilder", untertitel: "Was passt zusammen?", kopf: "Schau genau hin", erzeuge: woerterAufgaben },
     { id: "deutsch-2", icon: "👏", titel: "Silben", untertitel: "Wörter in Silben", kopf: "Hör genau hin", erzeuge: silbenAufgaben },
     { id: "deutsch-3", icon: "🔤", titel: "Wörter legen", untertitel: "Mit Buchstaben", kopf: "Lege das Wort", erzeuge: legenAufgaben },
-    { id: "deutsch-4", icon: "📰", titel: "Lesen und verstehen", untertitel: "Kurze Texte", kopf: "Lies den Text", erzeuge: lesenAufgaben }
+    { id: "deutsch-4", icon: "📰", titel: "Lesen und verstehen", untertitel: "Kurze Texte", kopf: "Lies den Text", erzeuge: lesenAufgaben },
+    { id: "deutsch-5", icon: "📖", titel: "Lesen 2", untertitel: "Kurze Texte zum Ankreuzen", kopf: "Lies den Text", erzeuge: () => lesenAufgabenAus(TEXTE2, 0) },
+    { id: "deutsch-6", icon: "✅", titel: "Lesen 3", untertitel: "Stimmt das? Ja oder Nein", kopf: "Lies den Text", erzeuge: lesen3Aufgaben }
   ].map(d => Object.assign(d, { fach: "deutsch", fachName: "Deutsch" }));
 
   window.AUFTRAEGE.englisch = englisch.map(d => Object.assign({}, d, { start: () => start(d) }));
