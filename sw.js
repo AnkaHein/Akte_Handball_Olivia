@@ -1,7 +1,7 @@
 "use strict";
 
 // Bei jeder neuen Version die Nummer erhöhen, damit das iPad die neuen Dateien holt.
-const VERSION = "akte-olivia-1.2.0";
+const VERSION = "akte-olivia-1.3.0";
 const DATEIEN = [
   "./",
   "index.html",

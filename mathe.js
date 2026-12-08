@@ -96,7 +96,6 @@
           '<span class="akte-label">Mathe · ' + st.auftrag.titel + '</span>' +
           '<h2>Rechne mit deinen Händen</h2>' +
         '</div>' +
-        '<button class="btn-speak" id="m-sprich" aria-label="Vorlesen">🔊</button>' +
       '</header>' +
       '<div class="punkte" id="m-punkte"></div>' +
       '<div class="aufgabe-layout">' +
@@ -118,7 +117,6 @@
       tast.appendChild(b);
     });
     el("m-zurueck").addEventListener("click", () => App.zeigeFach("mathe"));
-    el("m-sprich").addEventListener("click", () => App.sprich(aufgabenText()));
     el("m-weiter").addEventListener("click", weiter);
   }
 
